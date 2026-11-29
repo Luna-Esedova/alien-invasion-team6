@@ -47,7 +47,6 @@ def update_bullets(bullets):
         if bullet.rect.bottom <= 0:
             bullets.remove(bullet)
 
-pygame.sprite.groupcollide(bullets, aliens, True, True)   
 
 class Alien(Sprite):
     """Oyundakı yadplanetlilerin sinfi."""
@@ -65,21 +64,38 @@ class Alien(Sprite):
         self.rect.y = self.rect.height
         self.x = float(self.rect.x)
 
+
     def blitme(self):
         self.screen.blit(self.image, self.rect)
 
+def create_row(ai_settings, screen, aliens):
+    """Ekranın yuxarısında bir sıra alien yaradır."""
+    sample_alien = Alien(ai_settings, screen)
+    alien_width = sample_alien.rect.width
 
-def update_screen(ai_settings, screen, ship, bullets):
+    available_space_x = ai_settings.screen_width - 2 * alien_width
+    number_aliens_x = int(available_space_x / (2 * alien_width))
+
+    for alien_number in range(number_aliens_x):
+        alien = Alien(ai_settings, screen)
+        alien.x = alien_width + 2 * alien_width * alien_number
+        alien.rect.x = int(alien.x)
+        alien.rect.y = alien.rect.height
+        aliens.add(alien)
+
+def update_screen(ai_settings, screen, ship, bullets, aliens=None):
     """Oyunun ekranını yeniləyir."""
 
     screen.fill(ai_settings.bg_color)
 
     ship.blitme()
 
+    if aliens is not None:
+        for alien in aliens.sprites():
+            alien.blitme()
+
     for bullet in bullets.sprites():
         bullet.draw_bullet()
 
-    for alien in aliens.sprites():
-        alien.blitme()
 
     pygame.display.flip()

@@ -9,10 +9,10 @@ class Settings:
         self.caption = "Cyber Defence - Alien Invasion"
           
         # Player ship movement settings
-        self.ship_speed_factor = 1.5
+        self.ship_speed_factor = 3
           
         # Projectile settings
-        self.bullet_speed_factor = 2.5
+        self.bullet_speed_factor = 5
         self.bullet_width = 4
         self.bullet_height = 16
         self.bullet_color = (80, 220, 255)
