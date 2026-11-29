@@ -11,7 +11,7 @@ class Ship:
 
         # Gəmi təsvirini yükləyir, ölçüləndirir və rect obyektini alır
         self.image = pygame.image.load("assets/ship.png")
-        self.image = pygame.transform.scale(self.image, (80, 60))
+        self.image = pygame.transform.scale(self.image, (120, 150))
 
         self.rect = self.image.get_rect()
         self.screen_rect = screen.get_rect()
