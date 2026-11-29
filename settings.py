@@ -17,3 +17,8 @@ class Settings:
         self.bullet_height = 16
         self.bullet_color = (80, 220, 255)
         self.bullets_allowed = 3
+
+        # Alien settings
+        self.alien_speed_factor = 1.0
+        self.fleet_drop_speed = 15
+        self.fleet_direction = 1  # 1 sağa, -1 sola
