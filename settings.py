@@ -3,11 +3,10 @@ class Settings:
     def __init__(self) -> None:
         """Initialize game settings."""
         # Window and background theme settings
-        self.screen_width = 1200
-        self.screen_height = 800
+        self.screen_width = 960
+        self.screen_height = 640
         self.bg_color = (18, 24, 38)
         self.caption = "Cyber Defence - Alien Invasion"
-          
           
         # Player ship movement settings
         self.ship_speed_factor = 1.5
