@@ -47,6 +47,8 @@ def update_bullets(bullets):
         if bullet.rect.bottom <= 0:
             bullets.remove(bullet)
 
+pygame.sprite.groupcollide(bullets, aliens, True, True)   
+
 class Alien(Sprite):
     """Oyundakı yadplanetlilerin sinfi."""
 
@@ -76,5 +78,8 @@ def update_screen(ai_settings, screen, ship, bullets):
 
     for bullet in bullets.sprites():
         bullet.draw_bullet()
+
+    for alien in aliens.sprites():
+        alien.blitme()
 
     pygame.display.flip()

@@ -7,6 +7,7 @@ from settings import Settings
 from ship import Ship
 from pygame.sprite import Group
 from bullet import Bullet
+import game_functions as gf
 
 
 def run_game() -> None:
@@ -23,6 +24,9 @@ def run_game() -> None:
     clock = pygame.time.Clock()
     ship = Ship(ai_settings, screen)
     bullets = Group()
+
+    aliens = Group()
+    gf.create_row(ai_settings, screen, aliens)
 
     # Load sound effect if avaliable in assets folder
     shoot_sound = None
@@ -62,10 +66,13 @@ def run_game() -> None:
         for bullet in bullets.copy():
             if bullet.rect.bottom <= 0:
                 bullets.remove(bullet)
+        pygame.sprite.groupcollide(bullets, aliens, True, True)
         screen.fill(ai_settings.bg_color)
         for bullet in bullets.sprites():
             bullet.draw_bullet()
         ship.blitme()
+        for alien in aliens.sprites():
+            alien.blitme()
         pygame.display.flip()
         clock.tick(60)
 
