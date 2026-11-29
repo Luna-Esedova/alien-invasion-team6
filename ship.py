@@ -10,8 +10,8 @@ class Ship:
         self.ai_settings = ai_settings
 
         # Gəmi təsvirini yükləyir, ölçüləndirir və rect obyektini alır
-        self.image = pygame.image.load("assets/ship.png")
-        self.image = pygame.transform.scale(self.image, (120, 150))
+        self.image = pygame.image.load("assets/gamer_ship.png").convert_alpha()
+        self.image = pygame.transform.scale(self.image, (70, 85))
 
         self.rect = self.image.get_rect()
         self.screen_rect = screen.get_rect()
@@ -34,7 +34,7 @@ class Ship:
         if self.moving_left and self.rect.left > 0:
             self.center -= self.ai_settings.ship_speed_factor
 
-        self.rect.centerx = self.center
+        self.rect.centerx =int(self.center)
 
     def blitme(self):
         """Gəmini cari mövqeyində ekranda çəkir."""
