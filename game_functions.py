@@ -83,6 +83,43 @@ def create_row(ai_settings, screen, aliens):
         alien.rect.y = alien.rect.height
         aliens.add(alien)
 
+def check_fleet_edges(ai_settings, aliens):
+    """Yadplanetlilər ekranın kənarına çatanda istiqaməti dəyişir."""
+    for alien in aliens.sprites():
+        if alien.rect.right >= ai_settings.screen_width or alien.rect.left <= 0:
+            change_fleet_direction(ai_settings, aliens)
+            break
+
+
+def change_fleet_direction(ai_settings, aliens):
+    """Bütün sıranı aşağı salır və hərəkət istiqamətini dəyişir."""
+    for alien in aliens.sprites():
+        alien.rect.y += ai_settings.fleet_drop_speed
+    ai_settings.fleet_direction *= -1
+
+
+def check_aliens_bottom(screen, aliens):
+    """Yadplanetlilərin ekranın alt hissəsinə çatıb-çatmadığını yoxlayır."""
+    screen_rect = screen.get_rect()
+    for alien in aliens.sprites():
+        if alien.rect.bottom >= screen_rect.bottom:
+            return True
+    return False
+
+
+def update_aliens(ai_settings, screen, ship, aliens):
+    """Yadplanetlilərin mövqeyini yeniləyir və game over şərtini yoxlayır."""
+    check_fleet_edges(ai_settings, aliens)
+
+    for alien in aliens.sprites():
+        alien.x += ai_settings.alien_speed_factor * ai_settings.fleet_direction
+        alien.rect.x = int(alien.x)
+
+    if pygame.sprite.spritecollideany(ship, aliens) or check_aliens_bottom(screen, aliens):
+        print("Game Over!")
+        sys.exit()
+
+        
 def update_screen(ai_settings, screen, ship, bullets, aliens=None):
     """Oyunun ekranını yeniləyir."""
 

@@ -67,6 +67,7 @@ def run_game() -> None:
             if bullet.rect.bottom <= 0:
                 bullets.remove(bullet)
         pygame.sprite.groupcollide(bullets, aliens, True, True)
+        gf.update_aliens(ai_settings, screen, ship, aliens)
         screen.fill(ai_settings.bg_color)
         for bullet in bullets.sprites():
             bullet.draw_bullet()
@@ -78,3 +79,4 @@ def run_game() -> None:
 
 if __name__ == "__main__":
     run_game()
+    
