@@ -3,7 +3,7 @@ class Settings:
     def __init__(self) -> None:
         """Initialize game settings."""
         # Window and background theme settings
-        self.screen_width = 960
+        self.screen_width = 960 
         self.screen_height = 640
         self.bg_color = (18, 24, 38)
         self.caption = "Cyber Defence - Alien Invasion"
@@ -16,7 +16,7 @@ class Settings:
         self.bullet_width = 4
         self.bullet_height = 16
         self.bullet_color = (80, 220, 255)
-        self.bullets_allowed = 3
+        self.bullets_allowed = 5
 
         # Alien settings
         self.alien_speed_factor = 3.0
