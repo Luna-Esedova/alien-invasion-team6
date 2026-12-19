@@ -26,7 +26,7 @@ def run_game() -> None:
     bullets = Group()
 
     aliens = Group()
-    gf.create_row(ai_settings, screen, aliens)
+    gf.create_fleet(ai_settings, screen, ship, aliens)
 
     # Load sound effect if avaliable in assets folder
     shoot_sound = None
@@ -66,8 +66,8 @@ def run_game() -> None:
         for bullet in bullets.copy():
             if bullet.rect.bottom <= 0:
                 bullets.remove(bullet)
-        pygame.sprite.groupcollide(bullets, aliens, True, True)
-        gf.update_aliens(ai_settings, screen, ship, aliens)
+        gf.check_bullet_alien_collisions(ai_settings, screen, ship, bullets, aliens)
+        gf.update_aliens(ai_settings, screen, ship, bullets, aliens)
         screen.fill(ai_settings.bg_color)
         for bullet in bullets.sprites():
             bullet.draw_bullet()
