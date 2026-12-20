@@ -1,5 +1,5 @@
+import os
 import pygame
-
 
 class Ship:
     """Oyunçunun kosmik gəmisini və hərəkət məntiqini təmsil edən sinif."""
@@ -9,17 +9,30 @@ class Ship:
         self.screen = screen
         self.ai_settings = ai_settings
 
-        # Gəmi təsvirini yükləyir, ölçüləndirir və rect obyektini alır
-        self.image = pygame.image.load("assets/gamer_ship.png").convert_alpha()
-        self.image = pygame.transform.scale(self.image, (70, 85))
+        # assets qovlugundan space_ship (ve ya gamer_ship) seklini yukleyir
+        loaded_img = None
+        for name in ("space_ship", "gamer_ship"):
+            for ext in ("png", "jpg", "jpeg", "webp"):
+                path = os.path.join("assets", f"{name}.{ext}")
+                if os.path.exists(path):
+                    try:
+                        loaded_img = pygame.image.load(path).convert_alpha()
+                        break
+                    except pygame.error:
+                        pass
+            if loaded_img is not None:
+                break
 
+        if loaded_img is None:
+            loaded_img = pygame.Surface((70, 85), pygame.SRCALPHA)
+            pygame.draw.polygon(loaded_img, (0, 220, 255), [(35, 0), (70, 85), (0, 85)])
+
+        self.image = pygame.transform.smoothscale(loaded_img, (92, 108))
         self.rect = self.image.get_rect()
         self.screen_rect = screen.get_rect()
 
         # Gəmini ekranın alt mərkəzinə yerləşdirir
         self.rect.midbottom = self.screen_rect.midbottom
-
-        # Kəsr dəqiqliklə (float) üfüqi mərkəz koordinatı
         self.center = float(self.rect.centerx)
 
         # Hərəkət bayraqları
@@ -34,56 +47,13 @@ class Ship:
         if self.moving_left and self.rect.left > 0:
             self.center -= self.ai_settings.ship_speed_factor
 
-        self.rect.centerx =int(self.center)
+        self.rect.centerx = int(self.center)
 
     def blitme(self):
         """Gəmini cari mövqeyində ekranda çəkir."""
         self.screen.blit(self.image, self.rect)
 
-
-if __name__ == "__main__":
-    # Rol 2-ni digər modullar olmadan təkbaşına yoxlamaq üçün kiçik sınaq
-    class DummySettings:
-        """Sınaq üçün müvəqqəti parametrlər sinfi."""
-
-        def __init__(self):
-            self.screen_width = 800
-            self.screen_height = 600
-            self.bg_color = (20, 24, 40)
-            self.ship_speed_factor = 3.0
-
-    pygame.init()
-    test_settings = DummySettings()
-    test_screen = pygame.display.set_mode(
-        (test_settings.screen_width, test_settings.screen_height)
-    )
-    pygame.display.set_caption("Ship Test")
-
-    ship = Ship(test_settings, test_screen)
-    clock = pygame.time.Clock()
-    running = True
-
-    while running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_RIGHT:
-                    ship.moving_right = True
-                elif event.key == pygame.K_LEFT:
-                    ship.moving_left = True
-                elif event.key == pygame.K_q:
-                    running = False
-            elif event.type == pygame.KEYUP:
-                if event.key == pygame.K_RIGHT:
-                    ship.moving_right = False
-                elif event.key == pygame.K_LEFT:
-                    ship.moving_left = False
-
-        ship.update()
-        test_screen.fill(test_settings.bg_color)
-        ship.blitme()
-        pygame.display.flip()
-        clock.tick(60)
-
-    pygame.quit()
+    def center_ship(self):
+        """Gəmini ekranın alt mərkəzinə qaytarır."""
+        self.rect.centerx = self.screen_rect.centerx
+        self.center = float(self.rect.centerx)

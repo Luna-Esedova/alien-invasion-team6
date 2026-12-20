@@ -1,82 +1,61 @@
-import os
-import sys
 import pygame
- 
+from pygame.sprite import Group
 
 from settings import Settings
+from game_stats import GameStats
+from scoreboard import Scoreboard
+from button import Button
 from ship import Ship
-from pygame.sprite import Group
-from bullet import Bullet
 import game_functions as gf
 
 
-def run_game() -> None:
-    """Initialize the game, audio system, and start the main loop."""
+def run_game():
+    """Oyunu basladir ve esas dongunu idare edir."""
     pygame.init()
-    pygame.mixer.init()
-
-
     ai_settings = Settings()
-    screen = pygame.display.set_mode((ai_settings.screen_width, ai_settings.screen_height))
+    screen = pygame.display.set_mode(
+        (ai_settings.screen_width, ai_settings.screen_height)
+    )
     pygame.display.set_caption(ai_settings.caption)
 
-
-    clock = pygame.time.Clock()
+    play_button = Button(ai_settings, screen, "Play")
+    stats = GameStats(ai_settings)
+    sb = Scoreboard(ai_settings, screen, stats)
     ship = Ship(ai_settings, screen)
     bullets = Group()
-
     aliens = Group()
-    gf.create_fleet(ai_settings, screen, ship, aliens)
+    bg_image, stars = gf.load_background(ai_settings)
+    particles = []
+    shake_timer = [0]
 
-    # Load sound effect if avaliable in assets folder
-    shoot_sound = None
-    sound_path = os.path.join("assets", "shoot.wav")
-    if os.path.exists(sound_path):
-        shoot_sound = pygame.mixer.Sound(sound_path)
+    gf.create_fleet(ai_settings, screen, ship, aliens, stats)
 
+    clock = pygame.time.Clock()
 
     while True:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                pygame.quit()
-                sys.exit()
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_RIGHT:
-                    ship.moving_right = True
-                elif event.key == pygame.K_LEFT:
-                    ship.moving_left = True
-                elif event.key == pygame.K_SPACE:
-                    if len(bullets) < ai_settings.bullets_allowed:
-                        new_bullet = Bullet(ai_settings, screen, ship)
-                        bullets.add(new_bullet)
-                        if shoot_sound:
-                            shoot_sound.play()   
-                elif event.key == pygame.K_q:
-                    pygame.quit()
-                    sys.exit()
-            elif event.type == pygame.KEYUP:
-                if event.key == pygame.K_RIGHT:
-                    ship.moving_right = False
-                elif event.key == pygame.K_LEFT:
-                    ship.moving_left = False
-        
+        gf.check_events(
+            ai_settings, screen, stats, sb, play_button, ship, aliens, bullets
+        )
 
-        ship.update()
-        bullets.update()
-        for bullet in bullets.copy():
-            if bullet.rect.bottom <= 0:
-                bullets.remove(bullet)
-        gf.check_bullet_alien_collisions(ai_settings, screen, ship, bullets, aliens)
-        gf.update_aliens(ai_settings, screen, ship, bullets, aliens)
-        screen.fill(ai_settings.bg_color)
-        for bullet in bullets.sprites():
-            bullet.draw_bullet()
-        ship.blitme()
-        for alien in aliens.sprites():
-            alien.blitme()
-        pygame.display.flip()
+        if stats.game_active:
+            ship.update()
+            stats.update_shield()
+            sb.prep_images()
+            gf.update_bullets(
+                ai_settings, screen, stats, sb, ship, aliens, bullets,
+                particles, shake_timer
+            )
+            gf.update_aliens(
+                ai_settings, screen, stats, sb, ship, aliens, bullets,
+                particles, shake_timer
+            )
+
+        gf.update_screen(
+            ai_settings, screen, stats, sb, ship, aliens, bullets,
+            play_button, bg_image, stars, particles, shake_timer
+        )
         clock.tick(60)
+
 
 if __name__ == "__main__":
     run_game()
-    

@@ -1,47 +1,33 @@
-# Layihə İdarəetmə Planı — Alien Invasion (Mərhələ 2)
+# Oyun Ssenarisi Sənədi — "Cosmic Defense: UFOs, Asteroids & Energy Shields"
 
-**Komanda:** Team 6 (`alien-invasion-team6`)  
-**Son Təhvil Tarixi:** 20 Dekabr 2026, 23:59  
-**Layihə İdarəetmə Lövhəsi:** [GitHub Project Board — Alien Invasion Phase 2](https://github.com/users/Luna-Esedova/projects/2)
-
----
-
-## 1. Komanda Tərkibi və Vəzifə Bölgüsü
-
-Paralel işləmək və kod toqquşmalarının (merge conflicts) qarşısını almaq üçün komanda üzvləri arasında modullar və sənədlər üzrə aşağıdakı kimi dəqiq məsuliyyət bölgüsü aparılmışdır:
-
-| Komanda Üzvü | Rol | Cavabdeh Olduğu Fayllar | Əsas Vəzifə və Məsuliyyətlər |
-| :--- | :--- | :--- | :--- |
-| **Asmar Asadova** | 1. Sistem Memarı və Layihə Lideri | `settings.py`<br>`alien_invasion.py`<br>`docs/project_plan.md` | GitHub Project Board-un qurulması, iş qrafiki və resurs planının hazırlanması, Fəsil 13–14 parametrlərinin (`increase_speed()`) və əsas oyun dövrəsinin inteqrasiyası. |
-| **Gunay Amirahova** | 2. Donanma və Toqquşma Mühəndisi | `alien.py`<br>`game_functions.py` | `Alien` sinfinin (`check_edges()`, `update()`) və yadplanetli donanması şəbəkəsinin yaradılması; güllə-yadplanetli və yadplanetli-gəmi toqquşmalarının kodlaşdırılması. |
-| **Filiz Panahova** | 3. UI, Statistika və Ssenari Dizayneri | `game_stats.py`<br>`scoreboard.py`<br>`button.py`<br>`docs/scenario_document.md` | `GameStats`, `Scoreboard` və `Button` siniflərinin qurulması; Bloom Taksonomiyasına uyğun orijinal oyun ssenarisinin kodlaşdırılması və ssenari sənədinin yazılması. |
-| **Narmin Gurbanzada** | 4. Test və Keyfiyyət Mühəndisi (QA) | `tests/test_alien_invasion.py`<br>`docs/chapter11_summary.md`<br>`README.md` | Fəsil 11 xülasəsinin hazırlanması, `unittest` ilə avtomatlaşdırılmış testlərin yazılması, Pull Request-lərin yoxlanılması və `README.md` sənədləşməsi. |
+**Layihə:** Alien Invasion (Mərhələ 2) — Team 6  
+**Məsul Üzv:** Filiz Panahova (Rol 3) & Asmar Asadova (Rol 1)
 
 ---
 
-## 2. Resurs Planı
+## 1. Ssenarinin Təsviri və Məqsədi
+Bu ssenari klassik *Alien Invasion* oyununa qərarvermə, resurs idarəetməsi və risk analizi mexanikaları əlavə edir. Oyunçu kosmik gəmisini idarə edərək düşmən UFO-ları məhv etməli, eyni zamanda təhlükəli alovlu qayalardan (asteroidlərdən) yayınmalı və faydalı kosmik kapsulları toplamalıdır.
 
-### 2.1. İnsan Resursları və İş Yükü Bölgüsü
-Layihənin 20 Dekabr 2026 tarixinədək keyfiyyətlə tamamlanması üçün hər bir komanda üzvünün həftəlik orta iş yükü **5–6 saat** (ümumi layihə boyunca təxminən **18–20 saat / nəfər**) olaraq planlaşdırılmışdır:
-
-* **Asmar Asadova (Həftəlik 6 saat):** Memarlıq qərarları, vaxt bölgüsünə nəzarət, `Settings` və əsas dövrənin koordinasiyası.
-* **Gunay Amirahova (Həftəlik 5–6 saat):** Oyun fizikası, donanma alqoritmləri və toqquşma məntiqinin yazılması.
-* **Filiz Panahova (Həftəlik 6 saat):** İstifadəçi interfeysi (HUD), pedaqoji ssenari dizaynı və sənədləşdirilməsi.
-* **Narmin Gurbanzada (Həftəlik 5 saat):** Kod keyfiyyətinə nəzarət (QA), unit testlərin yazılması və sənədlərin yekun auditi.
-
-### 2.2. Texniki Resurslar və Alətlər
-* **Proqramlaşdırma Dili və Kitabxana:** Python 3.10+, Pygame (`pygame>=2.5.0`), standart `unittest` modulu.
-* **Versiya Nəzarəti:** Git və GitHub Desktop (hər üzv üçün ayrıca `feature-*` budağı və Pull Request iş axını).
-* **Layihə İdarəetmə Aləti:** GitHub Projects (Kanban lövhəsi: *Backlog, To Do, In Progress, Review, Done*).
-* **Kod Redaktoru:** Visual Studio Code.
+### Oyun Qaydaları və Obyektlər
+1. **Düşmən UFO (`assets/ufo`):** Lazerlə vurulduqda **`+50` xal** qazandırır.
+2. **Alovlu Qaya / Asteroid (`assets/rock`):** Təhlükəli maneədir — ona atəş açmaq və ya gəmi ilə toxunmaq **`-1` Can** itkisinə səbəb olur.
+3. **Kosmik Ürək (`assets/heart`):** Gəmi ilə tutulduqda (və ya vurulduqda) **`+1` Can** bərpa edir (maksimum 3 cana qədər).
+4. **Yaşıl Qalxan Kapsulu (`assets/pod`):** Nadir hallarda peyda olur; alındıqda gəmi ətrafında **20 saniyəlik Qoruyucu Qalxan (`Shield: ON`)** aktivləşdirir. Qalxan aktiv olduqda qayaya dəymək canı azaltmır, lakin qalxan zərbəni udaraq sönür (və ya 20 saniyə tamam olduqda avtomatik bitir).
+5. **Qələbə və Növbəti Səviyyə (`Next Level`):** Hər səviyyədə hədəf **`1000` xal**dır. Hədəfə çatdıqda ekranda **`CONGRATULATIONS!`** mesajı və **`Next Level`** düyməsi açılır. Növbəti səviyyədə oyunun sürəti `10%` artır (`increase_speed()`) və ekrandakı qayaların sıxlığı çoxalır.
 
 ---
 
-## 3. Ara Mərhələlər (Milestones) və İş Qrafiki
+## 2. Oyunçu Üçün 1 Dəqiqəlik Qısa Təlimat
+* **Hərəkət:** Sol (`←`) və Sağ (`→`) ox düymələri ilə gəmini idarə edin.
+* **Atəş:** `Space` düyməsi ilə yalnız **UFO-lara** atəş açın (`+50` xal).
+* **Diqqət:** **Alovlu qayalara** atəş açmayın və onlardan yayının (`-1` can).
+* **Bonuslar:** **Ürəkləri** toplayaraq canınızı artırın, **Yaşıl Podları** tutaraq 20 saniyəlik qoruyucu qalxan qazanın.
+* **Məqsəd:** Canlarınız (`3/3`) bitmədən `1000` xala çatın və daha çətin səviyyələrə keçin!
 
-| Ara Mərhələ | Daxili Son Tarix | Məsul Üzv(lər) | Təxmini Əmək Sərfi | Gözlənilən Nəticə (Deliverable) |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Planlama və Fəsil 11 Testləri** | 11 Dekabr 2026 | Asmar Asadova<br>Narmin Gurbanzada | 4 saat / nəfər | GitHub Project Board, `docs/project_plan.md`, `docs/chapter11_summary.md` və ilkin test strukturu. |
-| **2. Fəsil 13–14 Əsas Mexanikaları** | 15 Dekabr 2026 | Asmar Asadova<br>Gunay Amirahova<br>Filiz Panahova | 6 saat / nəfər | Tam işlək yadplanetli donanması, toqquşmalar, can limiti, Play düyməsi və `Scoreboard`. |
-| **3. Orijinal Ssenari və Testlərin Tamamlanması** | 18 Dekabr 2026 | Filiz Panahova<br>Narmin Gurbanzada | 6 saat / nəfər | Bloom Taksonomiyasına əsaslanan xüsusi oyun ssenarisi, `docs/scenario_document.md` və bütün `unittest` testləri. |
-| **4. Yekun İnteqrasiya, Audit və Təhvil** | 19–20 Dekabr 2026 | Bütün Komanda | 3 saat / nəfər | Bütün budaqların `main`-ə birləşdirilməsi, `python -m unittest` (OK), `README.md` yenilənməsi və Blackboard təhvili. |
+---
+
+## 3. Pedaqoji Əsaslandırma (Bloom Taksonomiyası)
+Oyun mexanikası oyunçuda aşağıdakı yüksək səviyyəli düşünmə bacarıqlarını formalaşdırır:
+* **Təhlil Etmə (Analyze):** Oyunçu ekrana eyni anda düşən 4 fərqli obyekti (UFO, Qaya, Ürək, Pod) saniyələr içində vizual olaraq fərqləndirir və hansına atəş açıb, hansından yayınmalı olduğunu analiz edir.
+* **Qiymətləndirmə (Evaluate):** Oyunçu cari can sayını (`Lives`), qalxanın qalan saniyəsini (`20s -> 0s`) və xal hədəfini (`Score / 1000`) müqayisə edərək riskli manevrlər (məsələn, qayanın yanındakı ürəyi götürmək) barədə qərar verir.
+* **Yaratma / Strategiya Qurma (Create):** Hər yeni səviyyədə sürət və qaya sayı artdıqca oyunçu öz atəş ritmini və mövqe strategiyasını yenidən qurur.

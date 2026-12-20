@@ -1,142 +1,120 @@
 import unittest
 import pygame
+
 from settings import Settings
 from game_stats import GameStats
-from button import Button
-from scoreboard import Scoreboard
-
+from alien import Alien
 
 class TestAlienInvasion(unittest.TestCase):
-    """Alien Invasion və 'Ekiz Rengler ve Surpriz Kristal' ssenarisi üçün unit testlər."""
+    """Alien Invasion (Mərhələ 2) üçün avtomatlaşdırılmış unit testlər."""
 
     def setUp(self):
-        """Hər testdən əvvəl Pygame mühitini və ortaq obyektləri hazırlayır."""
+        """Hər testdən əvvəl standart oyun parametrlərini və statistikaları qurur."""
         pygame.init()
-        self.ai_settings = Settings()
-
-        # settings.py-da hələ əlavə edilməyibsə testlərin işləməsi üçün fallback
-        if not hasattr(self.ai_settings, "starting_score"):
-            self.ai_settings.starting_score = 3
-        if not hasattr(self.ai_settings, "win_score"):
-            self.ai_settings.win_score = 10
-
+        self.settings = Settings()
         self.screen = pygame.display.set_mode(
-            (self.ai_settings.screen_width, self.ai_settings.screen_height)
+            (self.settings.screen_width, self.settings.screen_height)
         )
-        self.stats = GameStats(self.ai_settings)
+        self.stats = GameStats(self.settings)
 
     def tearDown(self):
-        """Test bitdikdən sonra Pygame resurslarını təmizləyir."""
+        """Testdən sonra Pygame resurslarını təmizləyir."""
         pygame.quit()
 
-    def test_settings_increase_speed(self):
-        """Səviyyə artdıqda sürətlərin və alien xalının artdığını yoxlayır."""
-        old_ship_speed = self.ai_settings.ship_speed_factor
-        old_alien_speed = self.ai_settings.alien_speed_factor
-        old_bullet_speed = self.ai_settings.bullet_speed_factor
-        old_alien_points = self.ai_settings.alien_points
+    def test_settings_increase_speed_and_points(self):
+        """increase_speed() metodu sürətləri artırmalı, xalı isə 50 saxlamalıdır."""
+        initial_ship_speed = self.settings.ship_speed_factor
+        initial_alien_speed = self.settings.alien_speed_factor
 
-        self.ai_settings.increase_speed()
+        self.settings.increase_speed()
 
-        self.assertGreater(self.ai_settings.ship_speed_factor, old_ship_speed)
-        self.assertGreater(self.ai_settings.alien_speed_factor, old_alien_speed)
-        self.assertGreater(self.ai_settings.bullet_speed_factor, old_bullet_speed)
-        self.assertGreater(self.ai_settings.alien_points, old_alien_points)
+        self.assertGreater(self.settings.ship_speed_factor, initial_ship_speed)
+        self.assertGreater(self.settings.alien_speed_factor, initial_alien_speed)
+        self.assertEqual(self.settings.alien_points, 50)
 
-    def test_game_stats_reset(self):
-        """reset_stats() çağırıldıqda statistikaların ilkin hala qayıtmasını yoxlayır."""
-        self.stats.score = 8
-        self.stats.level = 3
+    def test_reset_stats_restores_initial_values(self):
+        """reset_stats() can limitini, xalı və qalxanı başlanğıc vəziyyətə qaytarmalıdır."""
+        self.stats.score = 500
+        self.stats.ships_left = 1
         self.stats.shield_active = True
-        self.stats.combo_count = 4
-        self.stats.status_message = "GAME OVER"
 
         self.stats.reset_stats()
 
-        self.assertEqual(self.stats.score, self.ai_settings.starting_score)
-        self.assertEqual(self.stats.level, 1)
+        self.assertEqual(self.stats.score, self.settings.starting_score)
+        self.assertEqual(self.stats.ships_left, self.settings.ship_limit)
         self.assertFalse(self.stats.shield_active)
-        self.assertEqual(self.stats.combo_count, 0)
         self.assertEqual(self.stats.status_message, "PLAYING")
-        self.assertIn(self.stats.target_color, self.stats.colors)
 
-    def test_pick_new_target_color_changes_color(self):
-        """Yeni hədəf rəng əvvəlki hədəf rəngdən fərqli olmalıdır."""
-        old_color = self.stats.target_color
-        self.stats.pick_new_target_color()
-        self.assertNotEqual(self.stats.target_color, old_color)
-        self.assertIn(self.stats.target_color, self.stats.colors)
+    def test_alien_check_edges(self):
+        """Alien.check_edges() ekran kənarında True, mərkəzdə False qaytarmalıdır."""
+        alien = Alien(self.settings, self.screen, item_type="ufo")
+        alien.rect.x = 200
+        self.assertFalse(alien.check_edges())
 
-    def test_hit_target_ball_increases_score_and_combo(self):
-        """Hədəf rəngli top vurulduqda +1 xal, +1 kombo və yeni hədəf rəng verilməlidir."""
+        alien.rect.right = self.settings.screen_width
+        self.assertTrue(alien.check_edges())
+
+        alien.rect.left = 0
+        self.assertTrue(alien.check_edges())
+
+    def test_ufo_hit_increases_score_and_high_score(self):
+        """UFO vurulduqda xal +50 artmalı və rekord (Best) yenilənməlidir."""
         initial_score = self.stats.score
-        target = self.stats.target_color
+        self.stats.handle_hit("ufo")
 
-        self.stats.handle_hit("ball", target)
+        expected = initial_score + self.settings.alien_points
+        self.assertEqual(self.stats.score, expected)
+        self.assertEqual(self.stats.high_score, expected)
 
-        self.assertEqual(self.stats.score, initial_score + 1)
-        self.assertEqual(self.stats.combo_count, 1)
-        self.assertNotEqual(self.stats.target_color, target)
+    def test_rock_hit_without_and_with_shield(self):
+        """Qaya vurulduqda qalxan yoxdursa -1 can, varsa qalxan sönüb can qorunmalıdır."""
+        initial_lives = self.stats.ships_left
 
-    def test_hit_wrong_ball_without_and_with_shield(self):
-        """Səhv top vurulduqda qoruyucu yoxdursa -1 xal, varsa qoruyucu sönüb xal qorunmalıdır."""
-        initial_score = self.stats.score
-        wrong_color = [c for c in self.stats.colors if c != self.stats.target_color][0]
+        self.stats.handle_hit("rock")
+        self.assertEqual(self.stats.ships_left, initial_lives - 1)
 
-        # Qoruyucu yoxdur -> -1 xal
-        self.stats.shield_active = False
-        self.stats.handle_hit("ball", wrong_color)
-        self.assertEqual(self.stats.score, initial_score - 1)
-        self.assertEqual(self.stats.combo_count, 0)
-
-        # Qoruyucu aktivdir -> xal düşmür, qoruyucu sönür
-        score_before = self.stats.score
-        self.stats.shield_active = True
-        self.stats.handle_hit("ball", wrong_color)
-        self.assertEqual(self.stats.score, score_before)
-        self.assertFalse(self.stats.shield_active)
-
-    def test_hit_crystal_and_bomb(self):
-        """Kristal +2 xal və qoruyucu verir, bomba isə -2 xal azaldır."""
-        initial_score = self.stats.score
-
-        self.stats.handle_hit("crystal")
-        self.assertEqual(self.stats.score, initial_score + 2)
+        self.stats.handle_hit("pod")
         self.assertTrue(self.stats.shield_active)
 
-        self.stats.handle_hit("bomb")
-        self.assertEqual(self.stats.score, initial_score)
-        self.assertEqual(self.stats.combo_count, 0)
+        lives_before_shield_hit = self.stats.ships_left
+        self.stats.handle_hit("rock")
+        self.assertEqual(self.stats.ships_left, lives_before_shield_hit)
+        self.assertFalse(self.stats.shield_active)
 
-    def test_game_over_and_win_conditions(self):
-        """Xal 0-a düşəndə GAME OVER, win_score-a çatanda CONGRATULATIONS olmalıdır."""
-        # Meglubiyyet yoxlanisi
+    def test_heart_restores_life_up_to_limit(self):
+        """Ürək alındıqda can +1 artmalı, amma maksimum limiti keçməməlidir."""
+        self.stats.ships_left = 1
+        self.stats.handle_hit("heal")
+        self.assertEqual(self.stats.ships_left, 2)
+
+        self.stats.ships_left = self.settings.ship_limit
+        self.stats.handle_hit("heal")
+        self.assertEqual(self.stats.ships_left, self.settings.ship_limit)
+
+    def test_game_over_win_and_next_level(self):
+        """Can 0-a düşəndə GAME OVER, 1000 xalda CONGRATULATIONS! və Next Level işləməlidir."""
         self.stats.game_active = True
-        self.stats.score = 1
-        self.stats.handle_hit("bomb")
-        self.assertEqual(self.stats.score, 0)
+        self.stats.ships_left = 1
+        self.stats.handle_hit("rock")
+
         self.assertFalse(self.stats.game_active)
         self.assertEqual(self.stats.status_message, "GAME OVER")
 
-        # Qelebe yoxlanisi
+        self.stats.reset_stats()
         self.stats.game_active = True
-        self.stats.score = self.ai_settings.win_score - 2
-        self.stats.handle_hit("crystal")
+        self.stats.score = self.settings.win_score - self.settings.alien_points
+        self.stats.handle_hit("ufo")
+
         self.assertFalse(self.stats.game_active)
-        self.assertEqual(self.stats.status_message, "CONGRATULATIONS")
+        self.assertEqual(self.stats.status_message, "CONGRATULATIONS!")
 
-    def test_button_and_scoreboard_creation(self):
-        """Button və Scoreboard obyektlərinin xətasız yaradılmasını və yenilənməsini yoxlayır."""
-        button = Button(self.ai_settings, self.screen, "Play")
-        self.assertEqual(button.rect.center, self.screen.get_rect().center)
-        self.assertIsNotNone(button.msg_image)
+        self.stats.start_next_level()
+        self.assertEqual(self.stats.level, 2)
+        self.assertEqual(self.stats.target_score, 2000)
 
-        sb = Scoreboard(self.ai_settings, self.screen, self.stats)
-        self.assertIsNotNone(sb.score_image)
-        self.assertIsNotNone(sb.target_image)
-        self.assertIsNotNone(sb.shield_image)
-        self.assertIsNotNone(sb.banner_image)
-
+        self.stats.start_next_level()
+        self.assertEqual(self.stats.level, 3)
+        self.assertEqual(self.stats.target_score, 4000)
 
 if __name__ == "__main__":
     unittest.main()
